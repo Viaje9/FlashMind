@@ -612,7 +612,7 @@ describe('StudyService', () => {
       jest.useFakeTimers();
       jest.setSystemTime(now);
 
-      const overrideDate = getStartOfStudyDay(now, 4);
+      const overrideDate = getStartOfStudyDay(now, 4, mockTimezone);
       const overrideDeck = {
         ...mockDeck,
         overrideDate,
@@ -1331,7 +1331,7 @@ describe('StudyService', () => {
       jest.useFakeTimers();
       jest.setSystemTime(now);
 
-      const overrideDate = getStartOfStudyDay(now, 4);
+      const overrideDate = getStartOfStudyDay(now, 4, mockTimezone);
       const overrideDeck = {
         ...mockDeck,
         overrideDate,
