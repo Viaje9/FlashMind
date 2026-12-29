@@ -1,0 +1,75 @@
+name: FlashMind CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flashmind-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HUSKY: "0"
+      # Prisma 產生型別需要 URL，測試不連接正式資料庫。
+      DATABASE_URL: postgresql://localhost:5432/flashmind_ci
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: 測試共用套件與 CLI
+        run: |
+          pnpm --filter @flashmind/shared test
+          pnpm --filter @flashmind/cli test
+      - name: 測試 API 和 Worker
+        run: |
+          pnpm --filter api test --runInBand
+          pnpm --filter api worker:typecheck
+          pnpm --filter api worker:test
+          pnpm --filter api build
+      - name: 測試與建置 Angular
+        run: |
+          pnpm --filter web test --watch=false
+          pnpm build:web
+      - name: 預檢 Worker 和靜態資源
+        working-directory: apps/api
+        run: pnpm exec wrangler deploy --config wrangler.example.jsonc --env production --dry-run
+      - name: 產生正式站設定
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_ID: ${{ secrets.CLOUDFLARE_D1_ID }}
+          CLOUDFLARE_SUBDOMAIN: ${{ secrets.CLOUDFLARE_SUBDOMAIN }}
+        run: node apps/api/scripts/configure-production.mjs
+      - name: 發布正式站
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: apps/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?缺少 CLOUDFLARE_API_TOKEN}"
+          pnpm exec wrangler deploy --env production --message "GitHub ${GITHUB_SHA}"
+      - name: 驗證首頁、D1 及匿名存取限制
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SUBDOMAIN: ${{ secrets.CLOUDFLARE_SUBDOMAIN }}
+        shell: bash
+        run: |
+          site="https://flashmind.${SUBDOMAIN}.workers.dev"
+          curl -fsS --retry 3 --max-time 15 "$site/" -o /dev/null
+          curl -fsS --retry 3 --max-time 15 "$site/api/health" | jq -e '.data.status == "ok"'
+          test "$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$site/api/decks")" = 401
