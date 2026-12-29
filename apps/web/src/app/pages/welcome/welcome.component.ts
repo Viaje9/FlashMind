@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import {
@@ -26,6 +27,7 @@ import { AuthService } from '../../services/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WelcomeComponent implements OnInit {
+  readonly registrationOpen = environment.registrationOpen;
   private authService = inject(AuthService);
   private route = inject(ActivatedRoute);
 
@@ -48,6 +50,10 @@ export class WelcomeComponent implements OnInit {
 
   private getErrorMessage(error: string): string {
     switch (error) {
+      case 'whitelist_denied':
+        return '這個 Google 帳號不在受邀名單中，請使用原本綁定的帳號。';
+      case 'google_failed':
+        return 'Google 登入失敗，請重新登入。';
       case 'access_denied':
         return '授權失敗：您已取消 Google 登入授權';
       default:

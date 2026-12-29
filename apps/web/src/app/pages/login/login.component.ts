@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { form, FormField, required, email, submit } from '@angular/forms/signals';
@@ -39,6 +40,7 @@ interface LoginFormData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent {
+  readonly registrationOpen = environment.registrationOpen;
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly homeEntryPreferenceService = inject(HomeEntryPreferenceService);

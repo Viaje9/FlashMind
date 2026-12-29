@@ -2,8 +2,9 @@ import '@angular/compiler';
 import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TTSService } from '@flashmind/api-client';
-import { of, Subject } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { of, Subject, throwError } from 'rxjs';
+import { ApiError } from '../../models/api-error';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpeakingAudioPlayerService } from '../speaking/speaking-audio-player.service';
 import { createAudioCacheKey } from './tts.domain';
 import { TtsStore } from './tts.store';
@@ -101,5 +102,37 @@ describe('TtsStore', () => {
     await pending;
     expect(audioPlayer.play).toHaveBeenCalledTimes(1);
     expect(store.playingText()).toBe('New text');
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([401, 500, 503])('例句服務回傳 %i 時，維持原本的播放失敗行為', async (status) => {
+    const synth = {
+      getVoices: vi.fn(() => [{ lang: 'en-US', localService: true }]),
+      speak: vi.fn(),
+    };
+    vi.stubGlobal('speechSynthesis', synth);
+    vi.stubGlobal('SpeechSynthesisUtterance', class {});
+    const service = TestBed.inject(TTSService);
+    vi.mocked(service.synthesizeSpeech).mockReturnValue(
+      throwError(() => new ApiError('暫時無法使用', undefined, status)),
+    );
+    await store.play('Please check my sentence.');
+    expect(store.error()).toBe('語音播放失敗');
+    expect(store.playingText()).toBeNull();
+    expect(store.loadingText()).toBeNull();
+    expect(audioPlayer.play).not.toHaveBeenCalled();
+    expect(service.synthesizeWord).not.toHaveBeenCalled();
+    expect(synth.speak).not.toHaveBeenCalled();
+    expect(synth.getVoices).not.toHaveBeenCalled();
+  });
+
+  it('單字發音仍獨立使用原本的單字服務', async () => {
+    const service = TestBed.inject(TTSService);
+    await store.playWord('sample');
+    expect(service.synthesizeWord).toHaveBeenCalledWith({ text: 'sample' });
+    expect(service.synthesizeSpeech).not.toHaveBeenCalled();
+    expect(audioPlayer.play).toHaveBeenCalledOnce();
+    expect(store.playingText()).toBe('sample');
   });
 });

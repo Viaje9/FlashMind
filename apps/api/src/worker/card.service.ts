@@ -62,8 +62,8 @@ export type CreateCardInput = {
   note?: string | null;
   meanings: Array<{
     zhMeaning: string;
-    enExample?: string;
-    zhExample?: string;
+    enExample?: string | null;
+    zhExample?: string | null;
   }>;
 };
 

@@ -1,6 +1,5 @@
-import Ajv from "ajv";
-import addFormats from "ajv-formats";
-import schema from "./generated/speaking.schema.json";
+import validators from "./validators";
+import type schema from "./generated/speaking.schema.json";
 import type {
   SpeakingContextWord,
   SpeakingReviewDraft,
@@ -10,15 +9,11 @@ import type {
 
 export const SPEAKING_MAX_BYTES = 2 * 1024 * 1024;
 export const SPEAKING_MAX_MESSAGES = 2000;
-const ajv = new Ajv({ allErrors: true, strict: true });
-addFormats(ajv);
-ajv.addSchema({ $id: "speaking", ...schema });
-
 export function validateStructure(
   name: keyof typeof schema.definitions,
   value: unknown,
 ): SpeakingValidationIssue[] {
-  const validate = ajv.getSchema(`speaking#/definitions/${name}`);
+  const validate = validators[name];
   if (!validate) throw new Error(`未知的 Speaking schema：${name}`);
   if (validate(value)) return [];
   return (validate.errors ?? []).map((error) => ({

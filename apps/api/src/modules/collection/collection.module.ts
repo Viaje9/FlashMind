@@ -1,3 +1,4 @@
+import { CollectionTools } from './collection-tools';
 import { Module } from '@nestjs/common';
 
 import { AuthModule } from '../auth/auth.module';
@@ -13,6 +14,7 @@ import { CollectionToolService } from './collection-tool.service';
   providers: [
     CollectionService,
     CollectionToolService,
+    { provide: CollectionTools, useExisting: CollectionToolService },
     {
       provide: CollectionAiProvider,
       useClass: AgentsCollectionAiProvider,

@@ -88,11 +88,14 @@ export class AuthService {
     return { user: responseUser(user), ...session };
   }
 
-  async login(input: {
-    email: string;
-    password: string;
-    rememberMe?: boolean;
-  }) {
+  async login(
+    input: {
+      email: string;
+      password: string;
+      rememberMe?: boolean;
+    },
+    authorize?: (id: string) => void,
+  ) {
     const user = await this.store.findUserByEmail(input.email.toLowerCase());
     if (
       !user?.passwordHash ||
@@ -100,6 +103,7 @@ export class AuthService {
     ) {
       throw new AuthError('AUTH_INVALID_CREDENTIALS', 'Email 或密碼錯誤', 401);
     }
+    authorize?.(user.id);
     await this.store.updateLastLogin(user.id, this.now().toISOString());
     const session = await this.issueSession(user.id, input.rememberMe === true);
     return { user: responseUser(user), ...session };
@@ -128,7 +132,7 @@ export class AuthService {
     await this.store.deleteSession(token!);
   }
 
-  private async issueSession(userId: string, rememberMe = false) {
+  async issueSession(userId: string, rememberMe = false) {
     const now = this.now();
     const expiresAt = new Date(
       now.getTime() + (rememberMe ? 30 : 1) * 24 * 60 * 60 * 1000,

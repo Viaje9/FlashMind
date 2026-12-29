@@ -1,54 +1,9 @@
 import OpenAI from 'openai';
 import { LiveWS } from 'openai/resources/live/ws';
-import type { SessionStartEvent } from 'openai/resources/live/live';
+import { buildLiveSessionStart, type LiveConfig } from './speaking-protocol';
 import WebSocket from 'ws';
 
-interface LiveConfig {
-  voice: string;
-  instructions?: string;
-  history?: Array<{ role: 'user' | 'assistant'; text: string }>;
-}
-
-export function buildLiveSessionStart(config: LiveConfig): SessionStartEvent {
-  // 保守限制歷史字元量，避免超過 Live 啟動歷史的 token 上限。
-  let remaining = 6000;
-  const history = (config.history ?? [])
-    .filter((item) => item.text?.trim())
-    .slice(-128);
-  const input: NonNullable<SessionStartEvent['session']['input']> = [];
-  for (const item of history.reverse()) {
-    const text = item.text.trim().slice(-remaining);
-    if (!text) break;
-    input.unshift(
-      item.role === 'assistant'
-        ? {
-            type: 'message',
-            role: 'assistant',
-            content: [{ type: 'output_text', text }],
-          }
-        : {
-            type: 'message',
-            role: 'user',
-            content: [{ type: 'input_text', text }],
-          },
-    );
-    remaining -= text.length;
-    if (remaining <= 0) break;
-  }
-  return {
-    type: 'session.start',
-    session: {
-      model: 'gpt-live-1',
-      instructions: config.instructions,
-      audio: {
-        format: { type: 'audio/pcm', rate: 24000 },
-        output: { voice: config.voice },
-      },
-      input,
-      delegation: { type: 'client' },
-    },
-  };
-}
+export { buildLiveSessionStart } from './speaking-protocol';
 
 /** 將既有瀏覽器音訊通道接到 Live；不模擬 Realtime 的回合完成事件。 */
 export class SpeakingLiveConnection {

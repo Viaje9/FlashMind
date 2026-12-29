@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { containsTerm, type SpeakingReviewEvidence } from '@flashmind/shared';
 import {
   Injectable,
@@ -292,7 +293,7 @@ interface OpenAISpeechRequest {
 }
 
 interface SpeakingAudioChatPayload {
-  audioBuffer: Buffer;
+  audioBuffer: Uint8Array;
   history: SpeakingChatHistoryItemDto[];
   voice?: SpeakingVoice;
   systemPrompt?: string;
@@ -366,6 +367,43 @@ interface ParsedSpeakingSummary {
   nextPractice: SpeakingNextPractice;
 }
 
+export interface VocabularyCard {
+  front: string;
+  state: CardScheduleState['state'];
+  due: Date | null;
+  stability: number | null;
+  difficulty: number | null;
+  elapsedDays: number;
+  scheduledDays: number;
+  reps: number;
+  lapses: number;
+  lastReview: Date | null;
+  learningStep: number;
+  reverseState: CardScheduleState['state'];
+  reverseDue: Date | null;
+  reverseStability: number | null;
+  reverseDifficulty: number | null;
+  reverseElapsedDays: number;
+  reverseScheduledDays: number;
+  reverseReps: number;
+  reverseLapses: number;
+  reverseLastReview: Date | null;
+  reverseLearningStep: number;
+  deck: { name: string };
+  meanings: Array<{ zhMeaning: string; enExample: string | null }>;
+}
+
+export interface SpeakingLookup {
+  cards(
+    userId: string,
+    term: string,
+    limit?: number,
+  ): Promise<VocabularyCard[]>;
+  listReviewCandidates(
+    userId: string,
+  ): Promise<TargetVocabularyReviewCandidate[]>;
+}
+
 interface TargetVocabularyReviewCandidate {
   id?: string;
   term: string;
@@ -425,6 +463,7 @@ export class SpeakingService {
     @Optional() private readonly fsrsService?: FsrsService,
     @Optional()
     private readonly targetVocabularyService?: TargetVocabularyService,
+    @Optional() private readonly lookup?: SpeakingLookup,
   ) {
     this.apiKey = this.configService.get<string>('OPENAI_API_KEY') ?? '';
     this.textModel =
@@ -480,7 +519,12 @@ export class SpeakingService {
   ): Promise<SpeakingAudioChatResult> {
     this.assertApiKey();
 
-    const audioBase64 = payload.audioBuffer.toString('base64');
+    const { audioBuffer } = payload;
+    const audioBase64 = Buffer.from(
+      audioBuffer.buffer,
+      audioBuffer.byteOffset,
+      audioBuffer.byteLength,
+    ).toString('base64');
     const history = payload.history ?? [];
     const voice = payload.voice ?? this.defaultVoice;
     const messages = this.buildAudioMessages({
@@ -530,10 +574,9 @@ export class SpeakingService {
     this.assertApiKey();
 
     try {
+      const targets = this.lookup ?? this.targetVocabularyService;
       const candidates =
-        userId && this.targetVocabularyService
-          ? await this.targetVocabularyService.listReviewCandidates(userId)
-          : [];
+        userId && targets ? await targets.listReviewCandidates(userId) : [];
       const messages = this.buildSummaryMessages(history, candidates);
       const data = await this.callOpenAIChat({
         model: this.textModel,
@@ -626,7 +669,7 @@ export class SpeakingService {
         { role: 'user', content: dto.message },
       ];
       const tools =
-        userId && this.prisma && this.fsrsService
+        userId && (this.lookup || this.prisma) && this.fsrsService
           ? ASSISTANT_RESPONSES_TOOLS
           : undefined;
       const usedToolCalls: SpeakingAssistantToolCall[] = [];
@@ -713,7 +756,7 @@ export class SpeakingService {
         { role: 'user', content: dto.message },
       ];
       const tools =
-        userId && this.prisma && this.fsrsService
+        userId && (this.lookup || this.prisma) && this.fsrsService
           ? ASSISTANT_RESPONSES_TOOLS
           : undefined;
       const reasoningEffort = this.toOpenAiReasoningEffort(dto.effort);
@@ -843,7 +886,7 @@ export class SpeakingService {
     rawArguments: string,
     userId: string,
   ): Promise<string> {
-    if (!this.prisma || !this.fsrsService) {
+    if ((!this.prisma && !this.lookup) || !this.fsrsService) {
       return JSON.stringify({ error: 'vocabulary tools are unavailable' });
     }
 
@@ -884,25 +927,27 @@ export class SpeakingService {
 
     const requestedLimit = typeof args.limit === 'number' ? args.limit : 5;
     const limit = Math.min(Math.max(Math.trunc(requestedLimit), 1), 10);
-    const cards = await this.prisma!.card.findMany({
-      where: {
-        deck: { userId },
-        OR: [
-          { front: { contains: query, mode: 'insensitive' } },
-          {
-            meanings: {
-              some: { zhMeaning: { contains: query, mode: 'insensitive' } },
-            },
+    const cards = this.lookup
+      ? await this.lookup.cards(userId, query, limit)
+      : await this.prisma!.card.findMany({
+          where: {
+            deck: { userId },
+            OR: [
+              { front: { contains: query, mode: 'insensitive' } },
+              {
+                meanings: {
+                  some: { zhMeaning: { contains: query, mode: 'insensitive' } },
+                },
+              },
+            ],
           },
-        ],
-      },
-      orderBy: { updatedAt: 'desc' },
-      take: limit,
-      include: {
-        deck: { select: { name: true } },
-        meanings: { orderBy: { sortOrder: 'asc' }, take: 3 },
-      },
-    });
+          orderBy: { updatedAt: 'desc' },
+          take: limit,
+          include: {
+            deck: { select: { name: true } },
+            meanings: { orderBy: { sortOrder: 'asc' }, take: 3 },
+          },
+        });
 
     return {
       query,
@@ -919,17 +964,19 @@ export class SpeakingService {
       return { word, found: false, error: 'word is required' };
     }
 
-    const cards = await this.prisma!.card.findMany({
-      where: {
-        deck: { userId },
-        front: { equals: word, mode: 'insensitive' },
-      },
-      orderBy: { updatedAt: 'desc' },
-      include: {
-        deck: { select: { name: true } },
-        meanings: { orderBy: { sortOrder: 'asc' }, take: 3 },
-      },
-    });
+    const cards = this.lookup
+      ? await this.lookup.cards(userId, word)
+      : await this.prisma!.card.findMany({
+          where: {
+            deck: { userId },
+            front: { equals: word, mode: 'insensitive' },
+          },
+          orderBy: { updatedAt: 'desc' },
+          include: {
+            deck: { select: { name: true } },
+            meanings: { orderBy: { sortOrder: 'asc' }, take: 3 },
+          },
+        });
 
     return {
       word,
@@ -938,31 +985,9 @@ export class SpeakingService {
     };
   }
 
-  private serializeVocabularyCard(card: {
-    front: string;
-    state: CardScheduleState['state'];
-    due: Date | null;
-    stability: number | null;
-    difficulty: number | null;
-    elapsedDays: number;
-    scheduledDays: number;
-    reps: number;
-    lapses: number;
-    lastReview: Date | null;
-    learningStep: number;
-    reverseState: CardScheduleState['state'];
-    reverseDue: Date | null;
-    reverseStability: number | null;
-    reverseDifficulty: number | null;
-    reverseElapsedDays: number;
-    reverseScheduledDays: number;
-    reverseReps: number;
-    reverseLapses: number;
-    reverseLastReview: Date | null;
-    reverseLearningStep: number;
-    deck: { name: string };
-    meanings: Array<{ zhMeaning: string; enExample: string | null }>;
-  }): Record<string, unknown> {
+  private serializeVocabularyCard(
+    card: VocabularyCard,
+  ): Record<string, unknown> {
     return {
       word: card.front,
       deck: card.deck.name,
@@ -1036,12 +1061,7 @@ export class SpeakingService {
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error(
-          'Speaking voice preview API error:',
-          response.status,
-          errorText,
-        );
+        console.error('Speaking voice preview API error:', response.status);
         throw this.createServiceError();
       }
 
@@ -1238,8 +1258,7 @@ export class SpeakingService {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Speaking OpenAI API error:', response.status, errorText);
+      console.error('Speaking OpenAI API error:', response.status);
       throw this.createServiceError();
     }
 
@@ -1259,8 +1278,7 @@ export class SpeakingService {
     });
 
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Speaking OpenAI API error:', response.status, errorText);
+      console.error('Speaking OpenAI API error:', response.status);
       throw this.createServiceError();
     }
 
@@ -1282,8 +1300,7 @@ export class SpeakingService {
     });
 
     if (!response.ok || !response.body) {
-      const errorText = await response.text();
-      console.error('Speaking OpenAI API error:', response.status, errorText);
+      console.error('Speaking OpenAI API error:', response.status);
       throw this.createServiceError();
     }
 

@@ -23,29 +23,16 @@ import type { AuthenticatedRequest } from '../auth/auth.guard';
 import {
   CreateSpeakingChatDto,
   SpeakingAssistantChatDto,
-  SpeakingChatHistoryItemDto,
   SpeakingSummarizeDto,
   SpeakingTranslateDto,
   SpeakingVoicePreviewDto,
 } from './dto';
-import { SpeakingService, type SpeakingVoice } from './speaking.service';
+import { SpeakingService } from './speaking.service';
+import { parseSpeakingAudio } from './speaking-audio';
 
 interface UploadedAudioFile {
   buffer: Buffer;
 }
-
-const SPEAKING_VOICES: readonly SpeakingVoice[] = [
-  'alloy',
-  'ash',
-  'ballad',
-  'coral',
-  'cedar',
-  'echo',
-  'marin',
-  'sage',
-  'shimmer',
-  'verse',
-] as const;
 
 @Catch(BadRequestException)
 class SpeakingAudioBadRequestLogFilter implements ExceptionFilter<BadRequestException> {
@@ -125,22 +112,9 @@ export class SpeakingController {
     @UploadedFile() audioFile: UploadedAudioFile,
     @Body() body: Record<string, string>,
   ) {
-    if (!audioFile?.buffer || audioFile.buffer.length === 0) {
-      throw this.createValidationError('audioFile 為必填欄位');
-    }
-
-    const history = this.parseHistory(body.history);
-    const voice = this.parseVoice(body.voice);
-    const autoMemoryEnabled = this.parseBoolean(body.autoMemoryEnabled);
-
-    const result = await this.speakingService.createAudioReply({
-      audioBuffer: audioFile.buffer,
-      history,
-      voice,
-      systemPrompt: body.systemPrompt,
-      memory: body.memory,
-      autoMemoryEnabled,
-    });
+    const result = await this.speakingService.createAudioReply(
+      parseSpeakingAudio(audioFile?.buffer, body),
+    );
 
     return { data: result };
   }
@@ -221,82 +195,5 @@ export class SpeakingController {
   async previewVoice(@Body() dto: SpeakingVoicePreviewDto) {
     const result = await this.speakingService.previewVoice(dto.voice);
     return { data: result };
-  }
-
-  private parseHistory(rawHistory?: string): SpeakingChatHistoryItemDto[] {
-    if (!rawHistory?.trim()) {
-      return [];
-    }
-
-    let parsed: unknown;
-
-    try {
-      parsed = JSON.parse(rawHistory);
-    } catch {
-      throw this.createValidationError('history 格式錯誤，需為 JSON 字串');
-    }
-
-    if (!Array.isArray(parsed)) {
-      throw this.createValidationError('history 必須為陣列');
-    }
-
-    const items: SpeakingChatHistoryItemDto[] = [];
-
-    for (const entry of parsed) {
-      if (!entry || typeof entry !== 'object') {
-        throw this.createValidationError('history 項目格式錯誤');
-      }
-
-      const role = (entry as { role?: string }).role;
-      const text = (entry as { text?: string }).text;
-      const audioBase64 = (entry as { audioBase64?: string }).audioBase64;
-
-      if (role !== 'user' && role !== 'assistant') {
-        throw this.createValidationError(
-          'history.role 必須為 user 或 assistant',
-        );
-      }
-
-      if (!text?.trim() && !audioBase64?.trim()) {
-        throw this.createValidationError(
-          'history 項目至少要有 text 或 audioBase64',
-        );
-      }
-
-      items.push({
-        role,
-        text: text?.trim() || undefined,
-        audioBase64: audioBase64?.trim() || undefined,
-      });
-    }
-
-    return items;
-  }
-
-  private parseVoice(rawVoice?: string): SpeakingVoice | undefined {
-    if (!rawVoice?.trim()) {
-      return undefined;
-    }
-
-    const voice = rawVoice.trim() as SpeakingVoice;
-    if (!SPEAKING_VOICES.includes(voice)) {
-      throw this.createValidationError('voice 格式錯誤');
-    }
-
-    return voice;
-  }
-
-  private parseBoolean(value?: string): boolean {
-    if (!value) return false;
-    return value === 'true' || value === '1';
-  }
-
-  private createValidationError(message: string) {
-    return new BadRequestException({
-      error: {
-        code: 'VALIDATION_ERROR',
-        message,
-      },
-    });
   }
 }

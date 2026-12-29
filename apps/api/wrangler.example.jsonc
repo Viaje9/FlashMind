@@ -1,0 +1,113 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "flashmind-staging",
+  "account_id": "YOUR_CLOUDFLARE_ACCOUNT_ID",
+  "main": "src/worker.ts",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-09-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+  },
+  "assets": {
+    "directory": "../web/dist/web/browser",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "flashmind-staging",
+      "database_id": "YOUR_STAGING_D1_ID",
+      "migrations_dir": "d1/migrations",
+    },
+  ],
+  "minify": true,
+  "env": {
+    "production": {
+      "name": "flashmind",
+      "workers_dev": true,
+      "preview_urls": false,
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "flashmind",
+          "database_id": "YOUR_PRODUCTION_D1_ID",
+          "migrations_dir": "d1/migrations",
+        },
+      ],
+      "vars": {
+        "WHITELIST_ENABLED": "true",
+        "FRONTEND_URL": "https://flashmind.YOUR-SUBDOMAIN.workers.dev",
+        "OPENAI_AGENTS_DISABLE_TRACING": "1",
+        "COLLECTION_CHAT_DEBUG_LOG_ENABLED": "false",
+        "COLLECTION_CODEX_MODEL": "gpt-5.5",
+        "OPENAI_ENABLED": "true",
+        "AZURE_SPEECH_ENABLED": "true",
+      },
+      "ratelimits": [
+        {
+          "name": "AUTH_LIMIT",
+          "namespace_id": "84830",
+          "simple": {
+            "limit": 10,
+            "period": 60,
+          },
+        },
+        {
+          "name": "APPROVE_LIMIT",
+          "namespace_id": "84831",
+          "simple": {
+            "limit": 20,
+            "period": 60,
+          },
+        },
+        {
+          "name": "POLL_LIMIT",
+          "namespace_id": "84832",
+          "simple": {
+            "limit": 120,
+            "period": 60,
+          },
+        },
+      ],
+    },
+  },
+  "vars": {
+    "WHITELIST_ENABLED": "true",
+    "FRONTEND_URL": "https://flashmind-staging.YOUR-SUBDOMAIN.workers.dev",
+    "OPENAI_AGENTS_DISABLE_TRACING": "1",
+    "COLLECTION_CHAT_DEBUG_LOG_ENABLED": "false",
+    "COLLECTION_CODEX_MODEL": "gpt-5.5",
+    "OPENAI_ENABLED": "true",
+    "AZURE_SPEECH_ENABLED": "true",
+  },
+  "ratelimits": [
+    {
+      "name": "AUTH_LIMIT",
+      "namespace_id": "84820",
+      "simple": {
+        "limit": 10,
+        "period": 60,
+      },
+    },
+    {
+      "name": "APPROVE_LIMIT",
+      "namespace_id": "84821",
+      "simple": {
+        "limit": 20,
+        "period": 60,
+      },
+    },
+    {
+      "name": "POLL_LIMIT",
+      "namespace_id": "84822",
+      "simple": {
+        "limit": 120,
+        "period": 60,
+      },
+    },
+  ],
+}

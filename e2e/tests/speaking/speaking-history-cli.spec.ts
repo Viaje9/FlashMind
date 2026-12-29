@@ -247,9 +247,14 @@ test("CLI 瀏覽器授權 → 完整 context → 唯讀驗證 → 並行保存 �
     await expect(
       page.getByText(draft.practice.messages[1].text, { exact: true }),
     ).toBeVisible();
-    await expect(page.getByTestId("speaking-history-candidates")).toContainText(
-      "walk",
+    const detail = await page.request.get(
+      `/api/speaking/sessions/${sessionId}`,
     );
+    expect(detail.status()).toBe(200);
+    expect((await detail.json()).data.review.deckCandidates).toEqual([word.id]);
+    await expect(
+      page.getByRole("cell", { name: "walk", exact: true }),
+    ).toBeVisible();
     await checkAccessibility(page);
     await page.screenshot({
       path: testInfo.outputPath("local-history.png"),
@@ -447,7 +452,13 @@ test("App 完成逐字稿同步 → 保存失敗不重產 Summary → 另一瀏�
     fullPage: true,
   });
   await secondContext.close();
+  await expect(page.getByTestId("speaking-history-continue")).toContainText(
+    "討論改進方向",
+  );
   await page.getByTestId("speaking-history-continue").click();
+  await expect(page.getByTestId("speaking-review-discussion")).toBeVisible();
+  await page.getByTestId("speaking-discussion-back").click();
+  await page.goto("/speaking");
   await expect(page.getByTestId("speaking-summary-card")).toHaveCount(0);
   await recordTurn(page);
   await page.getByTestId("speaking-summarize").click();
@@ -460,6 +471,17 @@ test("App 完成逐字稿同步 → 保存失敗不重產 Summary → 另一瀏�
 });
 
 async function seedLegacy(page: Page, id: string) {
+  // 等應用程式建立物件存放區，避免測試先開啟同版空資料庫。
+  await expect(page.getByTestId("speaking-history-page")).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(async () =>
+        (await indexedDB.databases()).some(
+          (db) => db.name === "flashmind-speaking-db" && db.version === 2,
+        ),
+      ),
+    )
+    .toBeTruthy();
   await page.evaluate(
     async ({ id }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -567,10 +589,21 @@ test("舊 IndexedDB 搬移須確認帳號，回應中斷重試不重複，保留
   await expect(page.getByTestId("speaking-migration-result")).toContainText(
     "未完成",
   );
-  await page.getByTestId("speaking-migration-start").click();
-  await expect(page.getByTestId("speaking-migration-result")).toContainText(
-    "之前已搬移",
+  const retried = page.waitForResponse(
+    (response) =>
+      new URL(response.url()).pathname === "/api/speaking/history-migrations" &&
+      response.request().method() === "POST",
   );
+  await page.getByTestId("speaking-migration-start").click();
+  expect((await (await retried).json()).data).toEqual([
+    expect.objectContaining({ clientSessionId: id, status: "alreadyImported" }),
+  ]);
+  await expect(
+    page
+      .getByTestId("speaking-history-item")
+      .filter({ hasText: "舊裝置散步紀錄" }),
+  ).toHaveCount(1);
+  await expect(page.getByTestId("speaking-migration")).toHaveCount(0);
   await page.reload();
   await expect(page.getByTestId("speaking-migration")).toHaveCount(0);
   await page

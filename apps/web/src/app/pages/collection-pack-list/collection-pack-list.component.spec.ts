@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { CollectionsService } from '@flashmind/api-client';
+import { CollectionsService, Configuration } from '@flashmind/api-client';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CollectionPackStore } from '../../components/collection-pack/collection-pack.store';
@@ -14,6 +14,7 @@ describe('CollectionPackListComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         CollectionPackStore,
+        { provide: Configuration, useValue: new Configuration({ basePath: '/api' }) },
         {
           provide: CollectionsService,
           useValue: {

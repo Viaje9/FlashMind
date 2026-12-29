@@ -1,9 +1,11 @@
 <fm-auth-page-layout>
   <ng-container main>
     <fm-auth-header title="登入帳號">
-      <a routerLink="/register" class="text-primary hover:text-primary/80 transition-colors">
-        註冊新帳號
-      </a>
+      @if (registrationOpen) {
+        <a routerLink="/register" class="text-primary hover:text-primary/80 transition-colors">
+          註冊新帳號
+        </a>
+      }
     </fm-auth-header>
 
     @if (errorMessage) {

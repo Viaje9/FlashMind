@@ -441,7 +441,7 @@ export class OpenAiTopicConversationAiProvider extends TopicConversationAiProvid
 
     const message = error instanceof Error ? error.message : String(error);
     console.error('[OpenAiTopicConversationAiProvider] OpenAI 執行失敗', {
-      message: message.slice(0, 1000),
+      error: error instanceof Error ? error.name : 'UnknownError',
     });
 
     if (/aborted|abort|timeout/i.test(message)) {

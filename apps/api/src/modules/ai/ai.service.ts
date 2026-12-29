@@ -35,6 +35,16 @@ export class AiService {
       'low';
   }
 
+  private generationSettings() {
+    // gpt-5.5 僅接受預設溫度，傳入 0.7 會收到 unsupported_value。
+    return {
+      model: this.model,
+      ...(this.model === 'gpt-5.5' ? {} : { temperature: 0.7 }),
+      reasoning_effort: this.reasoningEffort,
+      response_format: { type: 'json_object' },
+    };
+  }
+
   async generateCardContent(text: string): Promise<GenerateCardContentResult> {
     const prompt = this.buildPrompt(text);
 
@@ -46,7 +56,7 @@ export class AiService {
           Authorization: `Bearer ${this.apiKey}`,
         },
         body: JSON.stringify({
-          model: this.model,
+          ...this.generationSettings(),
           messages: [
             {
               role: 'system',
@@ -57,15 +67,11 @@ export class AiService {
               content: prompt.user,
             },
           ],
-          temperature: 0.7,
-          reasoning_effort: this.reasoningEffort,
-          response_format: { type: 'json_object' },
         }),
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('OpenAI API error:', response.status, errorText);
+        console.error('OpenAI API error:', response.status);
         throw new InternalServerErrorException({
           error: {
             code: 'AI_SERVICE_ERROR',
@@ -117,23 +123,16 @@ export class AiService {
           Authorization: `Bearer ${this.apiKey}`,
         },
         body: JSON.stringify({
-          model: this.model,
+          ...this.generationSettings(),
           messages: [
             { role: 'system', content: prompt.system },
             { role: 'user', content: prompt.user },
           ],
-          temperature: 0.7,
-          reasoning_effort: this.reasoningEffort,
-          response_format: { type: 'json_object' },
         }),
       });
 
       if (!response.ok) {
-        console.error(
-          'OpenAI API error:',
-          response.status,
-          await response.text(),
-        );
+        console.error('OpenAI API error:', response.status);
         throw new InternalServerErrorException({
           error: {
             code: 'AI_SERVICE_ERROR',

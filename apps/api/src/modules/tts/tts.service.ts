@@ -58,6 +58,7 @@ export class TtsService {
         headers: {
           'Content-Type': 'application/ssml+xml',
           'X-Microsoft-OutputFormat': 'audio-16khz-32kbitrate-mono-mp3',
+          'User-Agent': 'FlashMind',
           'Ocp-Apim-Subscription-Key': this.apiKey,
         },
         body: ssml,

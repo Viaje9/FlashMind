@@ -1,4 +1,6 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { environment } from '../environments/environment';
+import { Router, Routes } from '@angular/router';
 import { authGuard, guestGuard } from './guards/auth.guard';
 import { unsavedChangesGuard } from './guards/unsaved-changes.guard';
 
@@ -27,6 +29,7 @@ export const routes: Routes = [
   },
   {
     path: 'register',
+    canMatch: [() => environment.registrationOpen || inject(Router).parseUrl('/login')],
     loadComponent: () =>
       import('./pages/register/register.component').then((module) => module.RegisterComponent),
     canActivate: [guestGuard],

@@ -20,7 +20,7 @@ import {
   CollectionAiProvider,
   CollectionChatIntent,
 } from './collection-ai.provider';
-import { CollectionToolService } from './collection-tool.service';
+import { CollectionTools } from './collection-tools';
 import { CollectionItemKindDto, CollectionRelationTypeDto } from './dto';
 
 const DEFAULT_MODEL = 'gpt-5.5';
@@ -159,7 +159,7 @@ export class AgentsCollectionAiProvider extends CollectionAiProvider {
   private readonly debugLogPath: string;
 
   constructor(
-    private readonly tools: CollectionToolService,
+    private readonly tools: CollectionTools,
     configService: ConfigService,
   ) {
     super();
@@ -529,7 +529,7 @@ export class AgentsCollectionAiProvider extends CollectionAiProvider {
   }
 
   private mapCardsForAgent(
-    cards: Awaited<ReturnType<CollectionToolService['searchUserCards']>>,
+    cards: Awaited<ReturnType<CollectionTools['searchUserCards']>>,
   ) {
     return cards.map((card) => ({
       id: card.id,
@@ -539,7 +539,7 @@ export class AgentsCollectionAiProvider extends CollectionAiProvider {
   }
 
   private mapCollectionsForAgent(
-    items: Awaited<ReturnType<CollectionToolService['searchCollectionItems']>>,
+    items: Awaited<ReturnType<CollectionTools['searchCollectionItems']>>,
   ) {
     return items.map((item) => ({
       id: item.id,
@@ -992,7 +992,7 @@ export class AgentsCollectionAiProvider extends CollectionAiProvider {
     const message = error instanceof Error ? error.message : String(error);
 
     console.error('[AgentsCollectionAiProvider] Agents SDK execution failed', {
-      message: this.truncateErrorMessage(message),
+      error: error instanceof Error ? error.name : 'UnknownError',
     });
 
     if (/aborted|abort|timeout/i.test(message)) {

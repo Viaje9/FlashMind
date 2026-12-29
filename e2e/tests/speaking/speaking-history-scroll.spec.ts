@@ -146,10 +146,8 @@ test("允許橫向捲動後，長按拖曳選字仍鎖住頁面與表格捲動",
     type: "touchStart",
     touchPoints: [{ x, y }],
   });
-  // 等長按啟動後才拖動，與一般快速滑動區分。
-  await expect(
-    page.getByTestId("speaking-discussion-selection-mark-action"),
-  ).toBeVisible();
+  // 按住時先出現放大鏡，放開後才顯示選字工具列。
+  await expect(page.getByTestId("speaking-selection-magnifier")).toBeVisible();
   for (let step = 1; step <= 6; step++) {
     await cdp.send("Input.dispatchTouchEvent", {
       type: "touchMove",

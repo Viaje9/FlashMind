@@ -1,5 +1,3 @@
-import { StudyCard } from './study.service';
-
 /** 同一張卡片的正反向 StudyCard 在 shuffle 後的最小間隔 */
 export const MIN_FORWARD_REVERSE_SPACING = 5;
 
@@ -24,7 +22,7 @@ function fisherYatesShuffle<T>(arr: readonly T[]): T[] {
  * 2. 主卡 + 無配對卡片一起 shuffle 作為基底
  * 3. 將待插入卡逐一插入基底中，選擇離配對最遠的合法位置
  */
-export function shuffleWithSpacing(
+export function shuffleWithSpacing<StudyCard extends { id: string }>(
   cards: readonly StudyCard[],
   minSpacing: number,
 ): StudyCard[] {

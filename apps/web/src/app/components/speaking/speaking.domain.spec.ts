@@ -235,7 +235,12 @@ describe('speaking.domain', () => {
     expect(history).toEqual([{ role: 'user', text: 'This should be used as fallback' }]);
   });
 
-  it('應可建立與更新 conversation metadata', () => {
+  it('應可建立與更新 conversation metadata', ({ onTestFinished }) => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    vi.setSystemTime(new Date('2026-01-01T00:00:01.000Z'));
     const initialMessages: SpeakingMessage[] = [
       {
         id: 'm1',
@@ -254,6 +259,7 @@ describe('speaking.domain', () => {
     expect(base.id).toBe('c1');
     expect(base.title).toBe('Hello there');
 
+    vi.advanceTimersByTime(1000);
     const updated = updateConversationFromMessages(base, [
       ...initialMessages,
       {
@@ -267,7 +273,8 @@ describe('speaking.domain', () => {
 
     expect(updated.messageCount).toBe(2);
     expect(updated.summary).toBe('summary content');
-    expect(updated.updatedAt).not.toBe(base.updatedAt);
+    expect(base.updatedAt).toBe('2026-01-01T00:00:01.000Z');
+    expect(updated.updatedAt).toBe('2026-01-01T00:00:02.000Z');
   });
 
   it('應正規化選取翻譯文字並建立快取鍵', () => {
