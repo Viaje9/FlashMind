@@ -1,0 +1,6 @@
+// 只有完整的 App 目標使用正式入口，單獨編譯 StudyFlow 時使用離線入口。
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) FLASHMIND_APP
+
+// 填入站台主機名稱，不含 https:// 與 /api。正式站設定只放在本機。
+WORKER_HOST =
+#include? "Local.xcconfig"

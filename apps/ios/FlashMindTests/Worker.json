@@ -1,0 +1,413 @@
+{
+  "me": {
+    "data": {
+      "id": "user-1",
+      "email": "user-1@example.com",
+      "primaryProvider": "email",
+      "createdAt": "2026-12-29T11:56:52.000Z",
+      "lastLoginAt": null
+    }
+  },
+  "unauthorized": {
+    "error": {
+      "code": "UNAUTHORIZED",
+      "message": "請先登入"
+    }
+  },
+  "deck": {
+    "data": {
+      "id": "3eef5677-8c96-4a20-8393-1b0ba32cb2b1",
+      "name": "旅行英語",
+      "dailyNewCards": 20,
+      "dailyReviewCards": 100,
+      "dailyResetHour": 4,
+      "learningSteps": "1m,10m",
+      "relearningSteps": "10m",
+      "requestRetention": 0.9,
+      "maximumInterval": 36500,
+      "enableReverse": true,
+      "createdAt": "2026-12-29T11:56:52.611Z",
+      "updatedAt": "2026-12-29T11:56:52.611Z"
+    }
+  },
+  "card": {
+    "data": {
+      "id": "f028f7e4-58f3-4760-b0c3-63cf0bdcc69c",
+      "front": "spring",
+      "note": null,
+      "meanings": [
+        {
+          "id": "5e266655-5ffe-4d98-83f1-d26dcccb5782",
+          "zhMeaning": "春天",
+          "enExample": "It is spring.",
+          "zhExample": null
+        },
+        {
+          "id": "a2afbb1d-389e-4245-ae72-32a30e062c33",
+          "zhMeaning": "泉水",
+          "enExample": null,
+          "zhExample": null
+        }
+      ],
+      "createdAt": "2026-12-29T11:56:52.616Z",
+      "updatedAt": "2026-12-29T11:56:52.616Z"
+    }
+  },
+  "deckList": {
+    "data": [
+      {
+        "id": "3eef5677-8c96-4a20-8393-1b0ba32cb2b1",
+        "name": "旅行英語",
+        "newCount": 2,
+        "reviewCount": 0,
+        "totalCount": 1,
+        "completedCount": 0,
+        "progress": 0,
+        "enableReverse": true,
+        "dailyNewCards": 20,
+        "dailyReviewCards": 100,
+        "todayNewStudied": 0,
+        "todayReviewStudied": 0
+      }
+    ]
+  },
+  "listCards": {
+    "data": [
+      {
+        "id": "f028f7e4-58f3-4760-b0c3-63cf0bdcc69c",
+        "cardId": "f028f7e4-58f3-4760-b0c3-63cf0bdcc69c",
+        "direction": "FORWARD",
+        "front": "spring",
+        "summary": "春天",
+        "state": "NEW",
+        "due": null,
+        "proficiency": null
+      },
+      {
+        "id": "f028f7e4-58f3-4760-b0c3-63cf0bdcc69c:REVERSE",
+        "cardId": "f028f7e4-58f3-4760-b0c3-63cf0bdcc69c",
+        "direction": "REVERSE",
+        "front": "spring",
+        "summary": "春天",
+        "state": "NEW",
+        "due": null,
+        "proficiency": null
+      }
+    ]
+  },
+  "study": {
+    "data": [
+      {
+        "id": "f028f7e4-58f3-4760-b0c3-63cf0bdcc69c",
+        "front": "spring",
+        "note": null,
+        "state": "NEW",
+        "meanings": [
+          {
+            "id": "5e266655-5ffe-4d98-83f1-d26dcccb5782",
+            "zhMeaning": "春天",
+            "enExample": "It is spring.",
+            "zhExample": null
+          },
+          {
+            "id": "a2afbb1d-389e-4245-ae72-32a30e062c33",
+            "zhMeaning": "泉水",
+            "enExample": null,
+            "zhExample": null
+          }
+        ],
+        "direction": "REVERSE",
+        "isNew": true
+      },
+      {
+        "id": "f028f7e4-58f3-4760-b0c3-63cf0bdcc69c",
+        "front": "spring",
+        "note": null,
+        "state": "NEW",
+        "meanings": [
+          {
+            "id": "5e266655-5ffe-4d98-83f1-d26dcccb5782",
+            "zhMeaning": "春天",
+            "enExample": "It is spring.",
+            "zhExample": null
+          },
+          {
+            "id": "a2afbb1d-389e-4245-ae72-32a30e062c33",
+            "zhMeaning": "泉水",
+            "enExample": null,
+            "zhExample": null
+          }
+        ],
+        "direction": "FORWARD",
+        "isNew": true
+      }
+    ]
+  },
+  "review": {
+    "data": {
+      "cardId": "f028f7e4-58f3-4760-b0c3-63cf0bdcc69c",
+      "rating": "known",
+      "nextDue": "2026-12-29T12:06:52.648Z",
+      "newState": "LEARNING"
+    }
+  },
+  "words": {
+    "data": [
+      {
+        "id": "831a6d15-e0b0-49c1-a8cb-a8bc7b3ff9e5",
+        "userId": "user-1",
+        "term": "walk",
+        "normalizedTerm": "walk",
+        "zhMeaning": "散步",
+        "status": "UNSEEN",
+        "recommendationCount": 0,
+        "useCount": 0,
+        "expressionContext": null,
+        "naturalSentence": null,
+        "recommendationReason": null,
+        "lastExpressionAt": null,
+        "lastRecommendationAt": null,
+        "addedCardId": null,
+        "addedAt": null,
+        "createdAt": "2026-12-29T11:56:52.655Z",
+        "updatedAt": "2026-12-29T11:56:52.655Z"
+      }
+    ]
+  },
+  "collections": {
+    "data": [
+      {
+        "id": "5e611d0a-8f01-46c8-9961-d3cdff732885",
+        "kind": "phrase",
+        "text": "go home",
+        "meaning": "回家",
+        "note": null,
+        "createdAt": "2026-12-29T11:56:52.661Z",
+        "updatedAt": "2026-12-29T11:56:52.661Z",
+        "sourceCards": [],
+        "sourceWords": [],
+        "breakdownItems": [],
+        "relatedChunks": [],
+        "relatedSentences": []
+      }
+    ],
+    "meta": {
+      "hasMore": false,
+      "nextCursor": null
+    }
+  },
+  "topic": {
+    "data": {
+      "id": "55c8972e-124d-4b93-8340-81f2c9c453c6",
+      "createdAt": "2026-12-29T11:56:52.671Z",
+      "updatedAt": "2026-12-29T11:56:52.671Z",
+      "topic": {
+        "id": "5016c4ba-58ee-4ce0-92bb-cf12c8cc7217",
+        "title": "Weekend",
+        "scenario": "A walk",
+        "createdAt": "2026-12-29T11:56:52.671Z",
+        "updatedAt": "2026-12-29T11:56:52.671Z"
+      },
+      "messages": [
+        {
+          "id": "96558c2e-6d09-4bb3-a692-b4fa33f599b9",
+          "role": "assistant",
+          "content": "How are you?",
+          "createdAt": "2026-12-29T11:56:52.671Z",
+          "correction": null
+        }
+      ]
+    }
+  },
+  "context": {
+    "data": {
+      "schemaVersion": 1,
+      "userId": "user-1",
+      "generatedAt": "2026-12-29T11:56:52.674Z",
+      "vocabularyVersion": "afabe5797e85051ca09e91e6b5e57ad405654d8ca4a382d4c2974dd362233453",
+      "vocabularyCount": 1,
+      "targetVocabulary": [
+        {
+          "id": "831a6d15-e0b0-49c1-a8cb-a8bc7b3ff9e5",
+          "term": "walk",
+          "zhMeaning": "散步",
+          "status": "UNSEEN",
+          "useCount": 0,
+          "recommendationCount": 0,
+          "expressionContext": null,
+          "naturalSentence": null,
+          "recommendationReason": null,
+          "addedCardId": null
+        }
+      ],
+      "lastPractice": null,
+      "nextPractice": null
+    }
+  },
+  "session": {
+    "data": {
+      "id": "1325a247-5e8c-4e7f-a1a1-6fd50acddf64",
+      "clientSessionId": "ios-example",
+      "source": "APP",
+      "title": "週末散步",
+      "startedAt": "2026-08-30T02:00:00.000Z",
+      "endedAt": "2026-08-30T02:10:00.000Z",
+      "createdAt": "2026-12-29T11:56:52.677Z",
+      "updatedAt": "2026-12-29T11:56:52.680Z",
+      "revision": 1,
+      "messageCount": 2,
+      "reviewed": false,
+      "summary": null
+    }
+  },
+  "messages": {
+    "data": [
+      {
+        "id": "u1",
+        "role": "user",
+        "text": "I walk in the park on weekends.",
+        "createdAt": "2026-08-30T02:00:00.000Z",
+        "transcriptStatus": "available",
+        "hasOriginalAudio": false
+      },
+      {
+        "id": "a1",
+        "role": "assistant",
+        "text": "Who do you usually go with?",
+        "createdAt": "2026-08-30T02:01:00.000Z",
+        "transcriptStatus": "available",
+        "hasOriginalAudio": false
+      }
+    ],
+    "meta": {
+      "hasMore": false,
+      "nextCursor": null
+    }
+  },
+  "detail": {
+    "data": {
+      "session": {
+        "id": "1325a247-5e8c-4e7f-a1a1-6fd50acddf64",
+        "clientSessionId": "ios-example",
+        "source": "APP",
+        "title": "週末散步",
+        "startedAt": "2026-08-30T02:00:00.000Z",
+        "endedAt": "2026-08-30T02:10:00.000Z",
+        "createdAt": "2026-12-29T11:56:52.677Z",
+        "updatedAt": "2026-12-29T11:56:52.680Z",
+        "revision": 1,
+        "messageCount": 2,
+        "reviewed": false,
+        "summary": null
+      },
+      "review": null,
+      "legacySummaries": []
+    }
+  },
+  "analysis": {
+    "data": {
+      "summary": "I walk in the park on weekends.",
+      "review": "你用完整句子表達了週末散步的習慣。",
+      "actualUses": [
+        {
+          "targetVocabularyId": "831a6d15-e0b0-49c1-a8cb-a8bc7b3ff9e5",
+          "term": "walk",
+          "expressionContext": "表達週末散步的習慣",
+          "naturalSentence": "I walk in the park on weekends.",
+          "evidence": [
+            {
+              "messageId": "u1",
+              "quote": "I walk in the park on weekends."
+            }
+          ]
+        }
+      ],
+      "recommendations": [],
+      "nextPractice": {
+        "topic": "Weekend routines",
+        "speakingGoal": "Describe a weekend activity",
+        "guidingQuestions": [
+          "Where do you usually go?"
+        ],
+        "recallTargets": [
+          "walk"
+        ]
+      },
+      "title": "週末散步"
+    }
+  },
+  "reviewDraft": {
+    "schemaVersion": 1,
+    "target": {
+      "apiOrigin": "https://flashmind.example",
+      "userId": "user-1"
+    },
+    "contextVersion": "afabe5797e85051ca09e91e6b5e57ad405654d8ca4a382d4c2974dd362233453",
+    "practice": {
+      "source": "APP",
+      "sourceRef": {
+        "system": "flashmind",
+        "conversationId": "ios-example",
+        "sessionKey": "app"
+      },
+      "title": "週末散步",
+      "startedAt": "2026-08-30T02:00:00.000Z",
+      "endedAt": "2026-08-30T02:10:00.000Z",
+      "range": {
+        "firstMessageId": "u1",
+        "lastMessageId": "a1"
+      },
+      "messages": [
+        {
+          "id": "u1",
+          "role": "user",
+          "text": "I walk in the park on weekends.",
+          "createdAt": "2026-08-30T02:00:00.000Z",
+          "transcriptStatus": "available",
+          "hasOriginalAudio": false
+        },
+        {
+          "id": "a1",
+          "role": "assistant",
+          "text": "Who do you usually go with?",
+          "createdAt": "2026-08-30T02:01:00.000Z",
+          "transcriptStatus": "available",
+          "hasOriginalAudio": false
+        }
+      ],
+      "sessionId": "1325a247-5e8c-4e7f-a1a1-6fd50acddf64"
+    },
+    "result": {
+      "summary": "I walk in the park on weekends.",
+      "review": "你用完整句子表達了週末散步的習慣。",
+      "actualUses": [
+        {
+          "targetVocabularyId": "831a6d15-e0b0-49c1-a8cb-a8bc7b3ff9e5",
+          "term": "walk",
+          "expressionContext": "表達週末散步的習慣",
+          "naturalSentence": "I walk in the park on weekends.",
+          "evidence": [
+            {
+              "messageId": "u1",
+              "quote": "I walk in the park on weekends."
+            }
+          ]
+        }
+      ],
+      "recommendations": [],
+      "nextPractice": {
+        "topic": "Weekend routines",
+        "speakingGoal": "Describe a weekend activity",
+        "guidingQuestions": [
+          "Where do you usually go?"
+        ],
+        "recallTargets": [
+          "walk"
+        ]
+      },
+      "deckCandidates": [
+        "831a6d15-e0b0-49c1-a8cb-a8bc7b3ff9e5"
+      ]
+    }
+  }
+}
